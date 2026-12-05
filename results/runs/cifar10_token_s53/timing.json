@@ -1,0 +1,5 @@
+{
+ "name": "cifar10_token_s53",
+ "train_eval_seconds": 4068.90248131752,
+ "wall_seconds": 4119.31094789505
+}

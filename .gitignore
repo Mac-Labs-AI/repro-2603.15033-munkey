@@ -8,3 +8,10 @@ __pycache__/
 venv/
 *.egg-info/
 .cache/
+# large run artifacts stay on the HF traces dataset, not git
+*.ckpt
+*.pt
+*.pth
+results/runs/*/run.log
+logs/
+.venv-modal/

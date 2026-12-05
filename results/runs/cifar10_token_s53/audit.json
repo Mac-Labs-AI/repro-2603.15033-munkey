@@ -1,0 +1,28 @@
+{
+ "n_train": 50000,
+ "n_forget": 5000,
+ "topk": 4,
+ "state_hash_before": "75db6f3ff3f7fb56e66ed2ff7a2fbc97e801a0cfd5ae9c922a7bb7e6cfa43068",
+ "key_dim": 768,
+ "token_dim": 128,
+ "queries": {
+  "forget": {
+   "n": 5000,
+   "leaked": 0,
+   "tok_mismatch_repo": 0,
+   "tok_mismatch_phys": 0,
+   "self_top1_before": 5000
+  },
+  "test": {
+   "n": 2000,
+   "leaked": 0,
+   "tok_mismatch_repo": 0,
+   "tok_mismatch_phys": 0,
+   "self_top1_before": 0
+  }
+ },
+ "state_hash_after": "75db6f3ff3f7fb56e66ed2ff7a2fbc97e801a0cfd5ae9c922a7bb7e6cfa43068",
+ "weights_unchanged": true,
+ "forget_rows_still_in_table_after_masking": true,
+ "all_checks_pass": true
+}
