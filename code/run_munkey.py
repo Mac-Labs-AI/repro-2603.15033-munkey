@@ -67,7 +67,7 @@ def prep():
     return {"seconds": time.time() - t, "log": open(log).read()[-3000:]}
 
 
-@app.function(gpu="A10", cpu=CPU, memory=MEM_GIB * 1024, timeout=2 * 3600, volumes={"/vol": vol}, max_containers=2)
+@app.function(gpu="A10", cpu=CPU, memory=MEM_GIB * 1024, timeout=6000, volumes={"/vol": vol}, max_containers=6)
 def run_seed(seed: int, modes: list, epochs: int, eval_every: int, rmia_refs: int = 0, bank_dir: str = "/vol/bank"):
     """Train + evaluate one (seed, mode) job. max_containers=2: the workspace shares a 10-GPU cap across several papers."""
     out = {}
@@ -109,17 +109,19 @@ def run_seed(seed: int, modes: list, epochs: int, eval_every: int, rmia_refs: in
     return out
 
 
-@app.function(gpu="A10", cpu=CPU, memory=MEM_GIB * 1024, timeout=3 * 3600, volumes={"/vol": vol}, max_containers=2)
-def bank_refs(refs: list, epochs: int = 100, out: str = "/vol/bank", max_batches: int = 0):
-    """Train RMIA reference models (reference 2k and 2k+1 train on complementary halves); sequential, resumable."""
-    vol.reload(); t0 = time.time(); log = "/tmp/bank.log"
+@app.function(gpu="A10", cpu=CPU, memory=MEM_GIB * 1024, timeout=5400, volumes={"/vol": vol}, max_containers=6)
+def bank_refs(refs: list, epochs: int = 100, out: str = "/vol/bank", max_batches: int = 0, ckpt_every: int = 5, die_at: int = 0):
+    """Train RMIA reference models (reference 2k and 2k+1 train on complementary halves); sequential, resumable from
+    checkpoints written to the volume every 5 epochs."""
+    import os
+    vol.reload(); t0 = time.time(); sys.path.insert(0, "/repo"); os.chdir("/repo")
+    import build_bank_fast
     for r in refs:
         if Path(out, f"ref_{r:03d}.npz").exists():
             continue
-        sh(["python", "build_bank_fast.py", "--ref", str(r), "--epochs", str(epochs), "--out", out]
-           + (["--max_batches", str(max_batches)] if max_batches else []), log)
+        build_bank_fast.main(["--ref", str(r), "--epochs", str(epochs), "--out", out] + (["--max_batches", str(max_batches)] if max_batches else []) + ["--ckpt_every", str(ckpt_every), "--die_at", str(die_at)], on_ckpt=vol.commit)
         vol.commit()
-    return {"refs": refs, "seconds": time.time() - t0, "log_tail": open(log).read()[-6000:]}
+    return {"refs": refs, "seconds": time.time() - t0, "log_tail": ""}
 
 
 def assemble_bank(ov, n_refs, seed, bank_dir="/vol/bank"):
@@ -192,10 +194,25 @@ def main(seeds: str = SEEDS_DEFAULT, epochs: int = 100, eval_every: int = 25, bu
 
 
 @app.local_entrypoint()
-def bank(refs: str = "0", epochs: int = 100, max_batches: int = 0, out: str = "/vol/bank"):
+def bank(refs: str = "0", epochs: int = 100, max_batches: int = 0, out: str = "/vol/bank", ckpt_every: int = 5, die_at: int = 0):
     """Train the listed reference models (comma-separated indices) in one container."""
-    r = bank_refs.remote([int(x) for x in refs.split(",")], epochs, out, max_batches)
+    r = bank_refs.remote([int(x) for x in refs.split(",")], epochs, out, max_batches, ckpt_every, die_at)
     print(r["log_tail"][-2500:]); print("seconds", r["seconds"], "est $", round(est_usd(r["seconds"]), 2))
+
+
+@app.local_entrypoint()
+def bank_spawn(ref: int, epochs: int = 100):
+    """Fire-and-forget one reference (use with `modal run --detach`): the box that launches this can be suspended without
+    cancelling the job, because no local client waits on it. Result is the .npz on the volume."""
+    c = bank_refs.spawn([ref], epochs, "/vol/bank", 0, 5, 0)
+    print("spawned reference", ref, c.object_id)
+
+
+@app.local_entrypoint()
+def target_spawn(seed: int, mode: str, refs: int, epochs: int = 100):
+    """Fire-and-forget one RMIA-enabled target; metrics land in /vol/results/<name>/ on the volume."""
+    c = run_seed.spawn(seed, [mode], epochs, 100, refs)
+    print("spawned target", mode, seed, "refs", refs, c.object_id)
 
 
 @app.local_entrypoint()
