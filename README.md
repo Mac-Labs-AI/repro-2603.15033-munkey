@@ -7,10 +7,10 @@ Author code: [sonialagunac/MUNKEY](https://github.com/sonialagunac/MUNKEY) at `5
 
 ## Links
 
-- Hugging Face Space (private until review): [mackenzietechdocs/repro-2603.15033-munkey](https://huggingface.co/spaces/mackenzietechdocs/repro-2603.15033-munkey)
-- Traces dataset (private): [mackenzietechdocs/repro-2603.15033-munkey-traces](https://huggingface.co/datasets/mackenzietechdocs/repro-2603.15033-munkey-traces)
-- Explainer (private): [mackenzietechdocs/explainer-2603.15033-munkey](https://huggingface.co/spaces/mackenzietechdocs/explainer-2603.15033-munkey)
-- Hub index (private): [Mac-Labs-AI/neurips-2026-reproductions](https://github.com/Mac-Labs-AI/neurips-2026-reproductions)
+- Hugging Face Space: [mackenzietechdocs/repro-2603.15033-munkey](https://huggingface.co/spaces/mackenzietechdocs/repro-2603.15033-munkey)
+- Traces dataset: [mackenzietechdocs/repro-2603.15033-munkey-traces](https://huggingface.co/datasets/mackenzietechdocs/repro-2603.15033-munkey-traces)
+- Explainer: [mackenzietechdocs/explainer-2603.15033-munkey](https://huggingface.co/spaces/mackenzietechdocs/explainer-2603.15033-munkey)
+- Hub index: [Mac-Labs-AI/neurips-2026-reproductions](https://github.com/Mac-Labs-AI/neurips-2026-reproductions)
 
 ## Claim and verdict
 
